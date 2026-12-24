@@ -26,42 +26,9 @@ This repo holds the list of source code needed to build LineageOS 24.0 (Android 
 | Recovery | A small system on the phone used to install ROMs and wipe data. |
 | Partition | A section of the phone's storage, such as `boot`. |
 
-## Part 1. Put the missing repos on GitHub
+## Part 1. The repos on GitHub (done)
 
-Do this once, on the Windows PC, in Git Bash. These commands change your GitHub organisation.
-
-**1.1 Fork ten repos into TapasKitchen**
-
-```bash
-for r in \
-  SM6225-Android-Playground/android_device_qcom_sepolicy_vndr_sm6225 \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_audio_agm \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_audio_pal \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_audio_primary-hal \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_data-ipa-cfg-mgr \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_dataipa \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_display \
-  SM6225-Android-Playground/android_hardware_qcom-caf_sm6225_media \
-  LineageOS/android_hardware_xiaomi \
-  LineageOS/android_frameworks_opt_telephony
-do gh repo fork "$r" --org TapasKitchen --clone=false; done
-```
-
-Success: ten new repos appear at <https://github.com/TapasKitchen>.
-
-**1.2 Push the five prepared branches**
-
-```bash
-cd /d/orca/projects/tapas/sources
-G=https://github.com/TapasKitchen
-git -C device/xiaomi/tapas push $G/android_device_xiaomi_tapas 17-prep:17
-git -C hardware/qcom-caf/common push $G/hardware_qcom-caf_common 17
-git -C device/qcom/sepolicy_vndr/sm6225 push $G/android_device_qcom_sepolicy_vndr_sm6225 17
-git -C hardware/xiaomi push $G/android_hardware_xiaomi 17
-git -C frameworks/opt/telephony push $G/android_frameworks_opt_telephony 17
-```
-
-Success: each command ends with a line like `17 -> 17`. The first one adds one commit to your existing `17` branch and removes nothing.
+Every repo and branch the build needs is in <https://github.com/TapasKitchen>. You have nothing to do here. Start at Part 2.
 
 ## Part 2. Rent and prepare the server
 
@@ -117,17 +84,14 @@ repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs 
 
 Success: it says `repo has been initialized`.
 
-**3.2 Add our phone's list.** On the server:
+**3.2 Add our phone's list**
 
 ```bash
-mkdir -p ~/android/lineage/.repo/local_manifests
+mkdir -p .repo/local_manifests
+curl -fL https://raw.githubusercontent.com/TapasKitchen/local_manifests/main/local_manifests/tapas.xml -o .repo/local_manifests/tapas.xml
 ```
 
-Then on the Windows PC, with your own server name:
-
-```bash
-scp /d/orca/projects/tapas/local_manifests/tapas.xml USER@SERVER:~/android/lineage/.repo/local_manifests/
-```
+Success: `ls .repo/local_manifests` prints `tapas.xml`.
 
 **3.3 Download everything.** This takes a long time.
 
@@ -136,7 +100,7 @@ cd ~/android/lineage
 repo sync
 ```
 
-Success: it ends with `repo sync has finished successfully`. If it stops with a network error, run it again; it continues where it stopped. An error naming a `TapasKitchen` repo means Part 1 is not finished.
+Success: it ends with `repo sync has finished successfully`. If it stops with a network error, run it again; it continues where it stopped. If an error names a `TapasKitchen` repo, check that the repo and branch in `tapas.xml` exist on GitHub.
 
 ## Part 4. Build
 
@@ -268,19 +232,19 @@ If it does not start, return to stock with 5.4.
 
 | Repo | Why | Source and branch | Android 17 status |
 |---|---|---|---|
-| android_device_xiaomi_tapas | Device tree | Ours, `17` | Ready. One extra commit in local `17-prep`. |
+| android_device_xiaomi_tapas | Device tree | Ours, `17` | Ready |
 | proprietary_vendor_xiaomi_tapas | Vendor blobs | Ours, `16` | Ready. Android 15 blobs, normal for this phone. |
 | android_device_xiaomi_tapas-kernel | Compiled 5.15.202 kernel and drivers | Ours, `16-gki` | Ready |
 | android_device_xiaomi_sepolicy | Xiaomi SELinux policy | Ours, `16` | Ready. Has no rules for Android 17's new `_36` app types, which affects MiuiCamera. |
-| hardware_qcom-caf_common | Picks the right Qualcomm code for this chip | LineageOS `lineage-24.0` + our chip patch, `17` | Ported locally, push needed |
-| android_device_qcom_sepolicy_vndr_sm6225 | Qualcomm SELinux policy | SM6225-Android-Playground `17.0` + 3 commits, `17` | Ported locally, fork and push needed |
-| android_hardware_xiaomi | Fingerprint and sensors | LineageOS `lineage-24.0` + 2 commits, `17` | Ported locally, fork and push needed |
-| android_frameworks_opt_telephony | Lets the Qualcomm telephony blob compile | LineageOS `lineage-24.0` + 1 commit, `17` | Ported locally, fork and push needed |
+| hardware_qcom-caf_common | Picks the right Qualcomm code for this chip | LineageOS `lineage-24.0` + our chip patch, `17` | Ready, ported but untested |
+| android_device_qcom_sepolicy_vndr_sm6225 | Qualcomm SELinux policy | SM6225-Android-Playground `17.0` + 3 commits, `17` | Ready, ported but untested |
+| android_hardware_xiaomi | Fingerprint and sensors | LineageOS `lineage-24.0` + 2 commits, `17` | Ready, ported but untested |
+| android_frameworks_opt_telephony | Lets the Qualcomm telephony blob compile | LineageOS `lineage-24.0` + 1 commit, `17` | Ready, ported but untested |
 | android_hardware_dolby | Dolby audio. The device tree and Xiaomi policy both need it. | Ours, `16.2` | Ready |
-| sm6225_audio_primary-hal, _audio_pal, _audio_agm | Sound | SM6225-Android-Playground `16.2` | Fork needed. No port found necessary. |
-| sm6225_display | Screen | SM6225-Android-Playground `16.2` | Same |
-| sm6225_media | Video support library | SM6225-Android-Playground `16.2` | Same |
-| sm6225_dataipa, _data-ipa-cfg-mgr | Fast path for tethering data | SM6225-Android-Playground `16.2` | Same |
+| sm6225_audio_primary-hal, _audio_pal, _audio_agm | Sound | Ours, `16.2` | Ready. Android 16 code, untested on 17. |
+| sm6225_display | Screen | Ours, `16.2` | Same |
+| sm6225_media | Video support library | Ours, `16.2` | Same |
+| sm6225_dataipa, _data-ipa-cfg-mgr | Fast path for tethering data | Ours, `16.2` | Same |
 
 The seven `sm6225` repos have no Android 17 branch upstream. Another tapas developer (`belowzeroiq`) uses the same code, unchanged, next to an Android 17 device tree whose commit messages quote logs from a running phone. We have not confirmed that build ourselves. If the audio code fails to build, `halcyonproject/hardware_qcom-caf_sm6225_*` branch `17.0` is a newer version converted for Android 17. It is not known to have run on tapas.
 
