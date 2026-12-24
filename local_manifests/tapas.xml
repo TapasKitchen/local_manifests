@@ -52,10 +52,6 @@
   <project path="hardware/qcom-caf/sm6225/display" name="android_hardware_qcom-caf_sm6225_display" groups="qcom" remote="tapaskitchen" revision="17" />
   <project path="hardware/qcom-caf/sm6225/media" name="android_hardware_qcom-caf_sm6225_media" groups="qcom" remote="tapaskitchen" revision="17" />
 
-  <!-- One-commit change so the QTI telephony blob passes dex2oat -->
-  <remove-project name="LineageOS/android_frameworks_opt_telephony" />
-  <project path="frameworks/opt/telephony" name="android_frameworks_opt_telephony" groups="pdk,sysui-studio" remote="tapaskitchen" revision="17" />
-
   <!--
     Optional: MiuiCamera. Skipped unless you run:
     repo init -g default,tapas-miuicamera

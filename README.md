@@ -234,6 +234,57 @@ The ROM does not contain the modem, bootloader or other firmware. It uses what s
 
 If it does not start, return to stock with 5.4.
 
+## Part 7. Test calls, SMS and data
+
+Nobody has tested these on a phone with this build. Do the tests in order and write down pass or fail. Use the same SIM cards that worked on stock (5.2). Do not call emergency numbers as a test.
+
+| # | Test | How | Pass |
+|---|---|---|---|
+| 1 | SIM found | Settings > Network & internet > SIMs | Your operator's name and signal bars appear |
+| 2 | SMS | Send one to another phone, then have it reply | Both messages arrive |
+| 3 | Outgoing call | Call another phone and talk for a minute | Both people hear each other |
+| 4 | Incoming call | Have the other phone call you, once with the screen off | It rings, and both people hear each other |
+| 5 | 4G data | Turn Wi-Fi off and open a website | The status bar shows 4G or LTE and the page loads |
+| 6 | VoLTE (calls over 4G) | In the SIM's settings, turn on **4G calling** or **VoLTE**. Dial `*#*#4636#*#*`, open **Phone information**, then the three-dot menu > **IMS Service Status**. Then make a call. | It shows `Registered` and `Voice over LTE: Available`. The phone stays on 4G during the call. |
+| 7 | VoWiFi (calls over Wi-Fi) | In the SIM's settings, turn on **Wi-Fi calling**. Turn on airplane mode, then Wi-Fi, wait a minute, and make a call. | The call connects and has sound |
+| 8 | Two SIMs | Repeat tests 2 to 6 with the second SIM. Switch mobile data from one SIM to the other. | Everything also works on SIM 2, and data returns after the switch |
+| 9 | Airplane mode | Turn it on for 30 seconds, then off | Signal and data return within a minute, and a call works |
+
+Tests 6 and 7 only work if your operator supports them on this phone. If they also failed on stock, that is not a ROM fault.
+
+**If a test fails**, save the logs. Connect USB, turn on USB debugging, and run on the PC:
+
+```bash
+adb logcat -b all -G 16M
+adb logcat -b all -c
+```
+
+Repeat the failed test now, then run:
+
+```bash
+adb logcat -b all -d -v threadtime > all-log.txt
+adb logcat -b radio -d -v threadtime > radio-log.txt
+adb logcat -b crash -d > crash-log.txt
+adb shell dumpsys telephony.registry > registry.txt
+adb shell dumpsys isub > sims.txt
+adb shell dumpsys carrier_config > carrier.txt
+adb shell dumpsys activity service org.codeaurora.ims > ims.txt
+adb shell dumpsys package com.qti.phone > qti.txt
+adb shell getprop > props.txt
+```
+
+These files contain phone numbers and SIM details. Send them only to someone you trust, and do not post them in public.
+
+Look in `crash-log.txt` first. These names tell you which part failed:
+
+| Name after `Process:` | Part |
+|---|---|
+| `com.android.phone` | Android's own phone code. All calls, SMS and data stop. |
+| `org.codeaurora.ims` | VoLTE and VoWiFi |
+| `com.qti.phone` | Qualcomm helper for SIM and radio settings |
+
+**If normal calls fail but SMS and data work**, turn off **4G calling** in the SIM's settings and call again. If that helps, the fault is in VoLTE. The way to build without VoLTE is described under Known risks. Use it only if you must: operators that have closed 2G and 3G then cannot connect any call.
+
 ## What each repo is for
 
 "Ready" means it is in TapasKitchen on GitHub today.
@@ -243,13 +294,12 @@ If it does not start, return to stock with 5.4.
 | Repo | Why | Source and branch | Android 17 status |
 |---|---|---|---|
 | android_device_xiaomi_tapas | Device tree | Ours, `17` | Ready |
-| proprietary_vendor_xiaomi_tapas | Vendor blobs | Ours, `17` | Ready. From official OS2.0.210.0.VMTMIXM (Android 15). Xiaomi has not released Android 16 or 17 for this phone. |
+| proprietary_vendor_xiaomi_tapas | Vendor blobs, including the Qualcomm calling apps | Ours, `17` | Ready. From official OS2.0.210.0.VMTMIXM (Android 15). Xiaomi has not released Android 16 or 17 for this phone. |
 | android_device_xiaomi_tapas-kernel | Compiled 5.15.202 kernel and drivers | Ours, `16-gki` | Ready |
 | android_device_xiaomi_sepolicy | Xiaomi SELinux policy | Ours, `17` | Ready, with one Android 17 build fix, untested |
-| hardware_qcom-caf_common | Picks the right Qualcomm code for this chip | LineageOS `lineage-24.0` + 2 commits, `17` | Ready, ported but untested |
+| hardware_qcom-caf_common | Picks the right Qualcomm code for this chip, and lets the calling apps start | LineageOS `lineage-24.0` + 3 commits, `17` | Ready, ported but untested |
 | android_device_qcom_sepolicy_vndr_sm6225 | Qualcomm SELinux policy | SM6225-Android-Playground `17.0` + 3 commits, `17` | Ready, ported but untested |
 | android_hardware_xiaomi | Fingerprint and sensors | LineageOS `lineage-24.0` + 2 commits, `17` | Ready, ported but untested |
-| android_frameworks_opt_telephony | Lets the Qualcomm telephony blob compile | LineageOS `lineage-24.0` + 1 commit, `17` | Ready, ported but untested |
 | android_hardware_dolby | Dolby audio. The device tree and Xiaomi policy both need it. | Ours, `17` | Ready. Same code as `16.2`. |
 | sm6225_audio_primary-hal, _audio_pal, _audio_agm | Sound | Ours, `17` | Ready. Same code as `16.2`, untested on 17. |
 | sm6225_display | Screen | Ours, `17` | `16.2` plus one Qualcomm fix, untested |
@@ -272,11 +322,12 @@ The seven `sm6225` repos have no Android 17 branch upstream. Another tapas devel
 
 Turn an optional part on by running `repo init -g default,tapas-miuicamera` (or `tapas-kernel-source`), then `repo sync`.
 
-Not needed: the `AnyKernel3`, `Updater` and `android_lineage` forks, and the four 23.2 framework forks (`frameworks/base`, `frameworks/av`, `system/core`, `system/vold`).
+Not needed: the `AnyKernel3`, `Updater` and `android_lineage` forks, `android_frameworks_opt_telephony` (the build uses LineageOS's own now), and the four 23.2 framework forks (`frameworks/base`, `frameworks/av`, `system/core`, `system/vold`).
 
 ## Known risks
 
-- **Calls and mobile data.** The Qualcomm telephony blob replaces parts of Android's phone code. The one-line fix is for a build error others hit; it is not proof that calls work. The tapas developer above switched off Qualcomm's IMS on Android 17, which normally means no VoLTE or VoWiFi. Test calls first.
+- **Calls, SMS and mobile data.** We removed the Qualcomm file that replaced parts of Android's phone code, because it does not fit Android 17. The calling apps now come unmodified from Xiaomi's 210 package, set up the way official LineageOS does it on other Xiaomi phones. A script found nothing missing that these features use, but that does not prove calls work. Do Part 7 first.
+  - *Last resort, no VoLTE or VoWiFi:* in `device/xiaomi/tapas/rros/Telephony/res/values/config.xml`, delete the text `org.codeaurora.ims` and `vendor.qti.imsrcs`, but keep the tags around them. Then build and install again.
 - **MiuiCamera.** Leave it off for the first build. It also needs our `17` branch of `frameworks/base`, which has five extra patches and is not on GitHub yet. The LineageOS camera app, Aperture, is included.
 - **Bluetooth sound.** Another topaz developer (`Sype0`) found that Bluetooth headphones stayed silent until he turned off "A2DP offload" on his LineageOS build. If you get no sound, test that setting first.
 - **Charging while switched off.** On the Android 16 ROM the charging screen shows 0%, but the phone charges. We have not fixed this.
