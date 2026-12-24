@@ -10,15 +10,15 @@
   <!-- Device, vendor blobs, prebuilt kernel -->
   <project path="device/xiaomi/tapas" name="android_device_xiaomi_tapas" remote="tapaskitchen" revision="17" />
   <project path="device/xiaomi/tapas-kernel" name="android_device_xiaomi_tapas-kernel" remote="tapaskitchen" revision="16-gki" clone-depth="1" />
-  <project path="vendor/xiaomi/tapas" name="proprietary_vendor_xiaomi_tapas" remote="tapaskitchen" revision="16" clone-depth="1" />
+  <project path="vendor/xiaomi/tapas" name="proprietary_vendor_xiaomi_tapas" remote="tapaskitchen" revision="17" clone-depth="1" />
 
   <!-- SELinux policy -->
-  <project path="device/xiaomi/sepolicy" name="android_device_xiaomi_sepolicy" remote="tapaskitchen" revision="16" />
+  <project path="device/xiaomi/sepolicy" name="android_device_xiaomi_sepolicy" remote="tapaskitchen" revision="17" />
   <project path="device/qcom/sepolicy_vndr/sm6225" name="android_device_qcom_sepolicy_vndr_sm6225" remote="tapaskitchen" revision="17" />
 
   <!-- Xiaomi and Dolby hardware support. device.mk needs both. -->
   <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="tapaskitchen" revision="17" />
-  <project path="hardware/dolby" name="android_hardware_dolby" remote="tapaskitchen" revision="16.2" clone-depth="1" />
+  <project path="hardware/dolby" name="android_hardware_dolby" remote="tapaskitchen" revision="17" clone-depth="1" />
 
   <!-- Qualcomm common makefiles with bengal_515 support -->
   <remove-project name="LineageOS/android_hardware_qcom-caf_common" />
@@ -44,13 +44,13 @@
   </project>
 
   <!-- SM6225 HALs -->
-  <project path="hardware/qcom-caf/sm6225/audio/agm" name="android_hardware_qcom-caf_sm6225_audio_agm" groups="qcom" remote="tapaskitchen" revision="16.2" />
-  <project path="hardware/qcom-caf/sm6225/audio/pal" name="android_hardware_qcom-caf_sm6225_audio_pal" groups="qcom" remote="tapaskitchen" revision="16.2" />
-  <project path="hardware/qcom-caf/sm6225/audio/primary-hal" name="android_hardware_qcom-caf_sm6225_audio_primary-hal" groups="qcom" remote="tapaskitchen" revision="16.2" />
-  <project path="hardware/qcom-caf/sm6225/data-ipa-cfg-mgr" name="android_hardware_qcom-caf_sm6225_data-ipa-cfg-mgr" groups="qcom" remote="tapaskitchen" revision="16.2" />
-  <project path="hardware/qcom-caf/sm6225/dataipa" name="android_hardware_qcom-caf_sm6225_dataipa" groups="qcom" remote="tapaskitchen" revision="16.2" />
-  <project path="hardware/qcom-caf/sm6225/display" name="android_hardware_qcom-caf_sm6225_display" groups="qcom" remote="tapaskitchen" revision="16.2" />
-  <project path="hardware/qcom-caf/sm6225/media" name="android_hardware_qcom-caf_sm6225_media" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/audio/agm" name="android_hardware_qcom-caf_sm6225_audio_agm" groups="qcom" remote="tapaskitchen" revision="17" />
+  <project path="hardware/qcom-caf/sm6225/audio/pal" name="android_hardware_qcom-caf_sm6225_audio_pal" groups="qcom" remote="tapaskitchen" revision="17" />
+  <project path="hardware/qcom-caf/sm6225/audio/primary-hal" name="android_hardware_qcom-caf_sm6225_audio_primary-hal" groups="qcom" remote="tapaskitchen" revision="17" />
+  <project path="hardware/qcom-caf/sm6225/data-ipa-cfg-mgr" name="android_hardware_qcom-caf_sm6225_data-ipa-cfg-mgr" groups="qcom" remote="tapaskitchen" revision="17" />
+  <project path="hardware/qcom-caf/sm6225/dataipa" name="android_hardware_qcom-caf_sm6225_dataipa" groups="qcom" remote="tapaskitchen" revision="17" />
+  <project path="hardware/qcom-caf/sm6225/display" name="android_hardware_qcom-caf_sm6225_display" groups="qcom" remote="tapaskitchen" revision="17" />
+  <project path="hardware/qcom-caf/sm6225/media" name="android_hardware_qcom-caf_sm6225_media" groups="qcom" remote="tapaskitchen" revision="17" />
 
   <!-- One-commit change so the QTI telephony blob passes dex2oat -->
   <remove-project name="LineageOS/android_frameworks_opt_telephony" />
@@ -61,7 +61,7 @@
     repo init -g default,tapas-miuicamera
   -->
   <project path="device/xiaomi/tapas-miuicamera" name="android_device_xiaomi_tapas-miuicamera" groups="notdefault,tapas-miuicamera" remote="tapaskitchen" revision="17" />
-  <project path="vendor/xiaomi/tapas-miuicamera" name="android_vendor_xiaomi_tapas-miuicamera" groups="notdefault,tapas-miuicamera" remote="tapaskitchen" revision="16" clone-depth="1" />
+  <project path="vendor/xiaomi/tapas-miuicamera" name="android_vendor_xiaomi_tapas-miuicamera" groups="notdefault,tapas-miuicamera" remote="tapaskitchen" revision="17" clone-depth="1" />
 
   <!--
     Optional: kernel source, about 2.7 GB. The ROM uses the prebuilt kernel

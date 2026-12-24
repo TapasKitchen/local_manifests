@@ -173,8 +173,10 @@ It does not copy app data, SMS or call history.
 | tapas Global | OS2.0.210.0.VMTMIXM | [download](https://cdnorg.d.miui.com/OS2.0.210.0.VMTMIXM/tapas_global_images_OS2.0.210.0.VMTMIXM_20261022.0000.00_15.0_global_4652175f01.tgz) |
 | tapas India | OS2.0.206.0.VMTINXM | [download](https://cdnorg.d.miui.com/OS2.0.206.0.VMTINXM/tapas_in_global_images_OS2.0.206.0.VMTINXM_20261104.0000.00_15.0_in_f02d31ea8a.tgz) |
 | tapas Turkey | OS2.0.206.0.VMTTRXM | [download](https://cdnorg.d.miui.com/OS2.0.206.0.VMTTRXM/tapas_tr_global_images_OS2.0.206.0.VMTTRXM_20261104.0000.00_15.0_tr_a30645e1d0.tgz) |
+| topaz Global | OS2.0.210.0.VMGMIXM | [download](https://cdnorg.d.miui.com/OS2.0.210.0.VMGMIXM/topaz_global_images_OS2.0.210.0.VMGMIXM_20260921.0000.00_15.0_global_386fb11787.tgz) |
+| topaz Europe | OS2.0.216.0.VMGEUXM | [download](https://cdnorg.d.miui.com/OS2.0.216.0.VMGEUXM/topaz_eea_global_images_OS2.0.216.0.VMGEUXM_20261201.0000.00_15.0_eea_cd6a94d27c.tgz) |
 
-The links were found through the [XiaomiFirmwareUpdater tracker](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker), which also lists topaz and newer versions.
+The links were found through the [XiaomiFirmwareUpdater tracker](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker), which also lists other regions and newer versions.
 
 **5.4 How to return to stock**
 
@@ -182,7 +184,7 @@ This comes from reading the scripts inside Xiaomi's packages. It erases the phon
 
 1. Extract the `.tgz` fully on Windows, to a short path such as `C:\stock`.
 2. Power the phone off. Hold Volume Down + Power until `FASTBOOT` appears, then connect USB.
-3. In the extracted folder, run `fastboot getvar product`. It must say `tapas`.
+3. In the extracted folder, run `fastboot getvar product`. It must say `tapas`, or `topaz` if you have the NFC model and its package.
 4. Run `fastboot getvar anti`. If it shows a number higher than the one in `images\anti_version.txt` (no file means 0), stop: that package is too old for the phone.
 5. Run `flash_all.bat`. It writes every partition and restarts the phone.
 
@@ -194,7 +196,15 @@ This comes from reading the scripts inside Xiaomi's packages. It erases the phon
 
 **No one has verified these steps on tapas with this build.** They are the official LineageOS steps for `marble`, with `init_boot` added because our device tree builds it. Have someone who has flashed a tapas read them first. Do not continue after any step fails.
 
-Start from stock Android 15 (HyperOS 2). Our vendor blobs come from OS2.0.205.0.VMTMIXM.
+**Update stock first.** Install the newest stock HyperOS 2 (Android 15) from Settings > About phone. This is easiest before you unlock the bootloader (5.5):
+
+| Phone | Stock version our files match |
+|---|---|
+| tapas Global | OS2.0.210.0.VMTMIXM |
+| topaz Global | OS2.0.211.0.VMGMIXM |
+| Other regions | The newest HyperOS 2 for your region. Nobody has checked these with our files. |
+
+The ROM does not contain the modem, bootloader or other firmware. It uses what stock left on the phone. Never flash firmware made for the other model: the tapas and topaz files are different, and a wrong bootloader file can leave the phone unable to start.
 
 1. Copy the `.zip`, `boot.img`, `init_boot.img`, `vendor_boot.img`, `dtbo.img` and `recovery.img` from the server to the PC.
 2. Remove all Google accounts from the phone. Start fastboot mode as in 5.4.
@@ -233,26 +243,26 @@ If it does not start, return to stock with 5.4.
 | Repo | Why | Source and branch | Android 17 status |
 |---|---|---|---|
 | android_device_xiaomi_tapas | Device tree | Ours, `17` | Ready |
-| proprietary_vendor_xiaomi_tapas | Vendor blobs | Ours, `16` | Ready. Android 15 blobs, normal for this phone. |
+| proprietary_vendor_xiaomi_tapas | Vendor blobs | Ours, `17` | Ready. From official OS2.0.210.0.VMTMIXM (Android 15). Xiaomi has not released Android 16 or 17 for this phone. |
 | android_device_xiaomi_tapas-kernel | Compiled 5.15.202 kernel and drivers | Ours, `16-gki` | Ready |
-| android_device_xiaomi_sepolicy | Xiaomi SELinux policy | Ours, `16` | Ready. Has no rules for Android 17's new `_36` app types, which affects MiuiCamera. |
-| hardware_qcom-caf_common | Picks the right Qualcomm code for this chip | LineageOS `lineage-24.0` + our chip patch, `17` | Ready, ported but untested |
+| android_device_xiaomi_sepolicy | Xiaomi SELinux policy | Ours, `17` | Ready, with one Android 17 build fix, untested |
+| hardware_qcom-caf_common | Picks the right Qualcomm code for this chip | LineageOS `lineage-24.0` + 2 commits, `17` | Ready, ported but untested |
 | android_device_qcom_sepolicy_vndr_sm6225 | Qualcomm SELinux policy | SM6225-Android-Playground `17.0` + 3 commits, `17` | Ready, ported but untested |
 | android_hardware_xiaomi | Fingerprint and sensors | LineageOS `lineage-24.0` + 2 commits, `17` | Ready, ported but untested |
 | android_frameworks_opt_telephony | Lets the Qualcomm telephony blob compile | LineageOS `lineage-24.0` + 1 commit, `17` | Ready, ported but untested |
-| android_hardware_dolby | Dolby audio. The device tree and Xiaomi policy both need it. | Ours, `16.2` | Ready |
-| sm6225_audio_primary-hal, _audio_pal, _audio_agm | Sound | Ours, `16.2` | Ready. Android 16 code, untested on 17. |
-| sm6225_display | Screen | Ours, `16.2` | Same |
-| sm6225_media | Video support library | Ours, `16.2` | Same |
-| sm6225_dataipa, _data-ipa-cfg-mgr | Fast path for tethering data | Ours, `16.2` | Same |
+| android_hardware_dolby | Dolby audio. The device tree and Xiaomi policy both need it. | Ours, `17` | Ready. Same code as `16.2`. |
+| sm6225_audio_primary-hal, _audio_pal, _audio_agm | Sound | Ours, `17` | Ready. Same code as `16.2`, untested on 17. |
+| sm6225_display | Screen | Ours, `17` | `16.2` plus one Qualcomm fix, untested |
+| sm6225_media | Video support library | Ours, `17` | Same code as `16.2`, untested on 17 |
+| sm6225_dataipa, _data-ipa-cfg-mgr | Fast path for tethering data | Ours, `17` | Same code as `16.2`, untested on 17 |
 
-The seven `sm6225` repos have no Android 17 branch upstream. Another tapas developer (`belowzeroiq`) uses the same code, unchanged, next to an Android 17 device tree whose commit messages quote logs from a running phone. We have not confirmed that build ourselves. If the audio code fails to build, `halcyonproject/hardware_qcom-caf_sm6225_*` branch `17.0` is a newer version converted for Android 17. It is not known to have run on tapas.
+The seven `sm6225` repos have no Android 17 branch upstream. Another tapas developer (`belowzeroiq`) uses the `16.2` code, unchanged, next to an Android 17 device tree whose commit messages quote logs from a running phone. We have not confirmed that build ourselves. If the audio code fails to build, `halcyonproject/hardware_qcom-caf_sm6225_*` branch `17.0` is a newer version converted for Android 17. It is not known to have run on tapas.
 
 ### Needed for a feature
 
 | Repo | Feature | Source and branch | Android 17 status |
 |---|---|---|---|
-| android_device_xiaomi_tapas-miuicamera and android_vendor_xiaomi_tapas-miuicamera | Xiaomi camera app | Ours, `17` and `16` | Ready, off by default. Needs more work, see below. |
+| android_device_xiaomi_tapas-miuicamera and android_vendor_xiaomi_tapas-miuicamera | Xiaomi camera app, from OS2.0.205.0.VMTMIXM | Ours, `17` | Ready, off by default. Needs more work, see below. |
 
 ### Optional
 
@@ -267,7 +277,9 @@ Not needed: the `AnyKernel3`, `Updater` and `android_lineage` forks, and the fou
 ## Known risks
 
 - **Calls and mobile data.** The Qualcomm telephony blob replaces parts of Android's phone code. The one-line fix is for a build error others hit; it is not proof that calls work. The tapas developer above switched off Qualcomm's IMS on Android 17, which normally means no VoLTE or VoWiFi. Test calls first.
-- **MiuiCamera.** Leave it off for the first build. It needs five `frameworks/base` patches ported to 24.0 (`6a164e1ea`, `de28f47f9`, `5767ea32c`, `70c8dfe1d`, `30b109f8a` in SM6225-Android-Playground/android_frameworks_base-lineage) and probably more SELinux rules. The LineageOS camera app, Aperture, is included.
+- **MiuiCamera.** Leave it off for the first build. It also needs our `17` branch of `frameworks/base`, which has five extra patches and is not on GitHub yet. The LineageOS camera app, Aperture, is included.
+- **Bluetooth sound.** Another topaz developer (`Sype0`) found that Bluetooth headphones stayed silent until he turned off "A2DP offload" on his LineageOS build. If you get no sound, test that setting first.
+- **Charging while switched off.** On the Android 16 ROM the charging screen shows 0%, but the phone charges. We have not fixed this.
 - **Kernel.** It is a binary built by the upstream team, not by us, so we cannot confirm what source it came from. Updating 5.15.202 to 5.15.227 is a later job that needs a compile and a phone test.
 - **SELinux.** Policy errors are the most likely build failure after an Android upgrade. The build names the rule and file.
 - **Old Android.mk files.** The sm6225 audio and media code uses a build format Android is retiring. LineageOS 24.0 still accepts it.
