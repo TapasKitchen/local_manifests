@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Redmi Note 12 4G (tapas, also topaz) on Android 16 QPR2.
+
+  The same file works for ROMs built on LineageOS 23.2: LineageOS itself,
+  crDroid 16.0, Evolution X bka, AxionOS lineage-23.2, DerpFest 16.2 and
+  Lunaris 16.2. Use it instead of tapas.xml, which is for Android 17.
+
+  Set up the ROM source as its README says, copy this file to
+  .repo/local_manifests/ and run "repo sync". Update the repo tool first
+  ("repo selfupdate"), older ones cannot remove a project by path.
+
+    . build/envsetup.sh
+    lunch lineage_tapas-bp4a-user
+
+  Then use the build command from the ROM's README.
+-->
+<manifest>
+
+  <remote name="tapaskitchen" fetch="https://github.com/TapasKitchen" />
+
+  <!-- Device, vendor blobs, prebuilt kernel -->
+  <project path="device/xiaomi/tapas" name="android_device_xiaomi_tapas" remote="tapaskitchen" revision="16" />
+  <project path="device/xiaomi/tapas-kernel" name="android_device_xiaomi_tapas-kernel" remote="tapaskitchen" revision="16-gki" clone-depth="1" />
+  <project path="vendor/xiaomi/tapas" name="proprietary_vendor_xiaomi_tapas" remote="tapaskitchen" revision="16" clone-depth="1" />
+
+  <!-- SELinux policy -->
+  <project path="device/xiaomi/sepolicy" name="android_device_xiaomi_sepolicy" remote="tapaskitchen" revision="16" />
+  <project path="device/qcom/sepolicy_vndr/sm6225" name="android_device_qcom_sepolicy_vndr_sm6225" remote="tapaskitchen" revision="16.2" />
+
+  <!-- Xiaomi and Dolby hardware support. device.mk needs both. -->
+  <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/dolby" name="android_hardware_dolby" remote="tapaskitchen" revision="16.2" clone-depth="1" />
+
+  <!--
+    Qualcomm common makefiles with bengal_515 support. ROMs ship this repo
+    under different names, so remove it by path.
+  -->
+  <remove-project path="hardware/qcom-caf/common" />
+  <project path="hardware/qcom-caf/common" name="hardware_qcom-caf_common" groups="qcom" remote="tapaskitchen" revision="16" >
+    <!-- Same links as snippets/lineage.xml in lineage-23.2 -->
+    <linkfile src="os_pickup_aosp.mk" dest="hardware/qcom/Android.mk" />
+    <linkfile src="os_pickup_sepolicy_vndr.mk" dest="device/qcom/sepolicy_vndr/SEPolicy.mk" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/msm8953/Android.bp" />
+    <linkfile src="os_pickup.bp" dest="hardware/qcom-caf/msm8998/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sdm660/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sdm845/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8150/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8250/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8350/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8450/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8450-6.6/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8550/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8650/Android.bp" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8750/Android.bp" />
+    <!-- Evolution X also has msm8996. Without that repo these two do nothing. -->
+    <linkfile src="os_pickup.bp" dest="hardware/qcom-caf/msm8996/Android.bp" />
+    <linkfile src="os_pickup.mk" dest="hardware/qcom-caf/msm8996/Android.mk" />
+    <!-- Added for SM6225. Its audio and media HALs still use Android.mk. -->
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm6225/Android.bp" />
+    <linkfile src="os_pickup.mk" dest="hardware/qcom-caf/sm6225/Android.mk" />
+    <linkfile src="os_pickup_audio-ar.mk" dest="hardware/qcom-caf/sm6225/audio/Android.mk" />
+  </project>
+
+  <!-- SM6225 HALs -->
+  <project path="hardware/qcom-caf/sm6225/audio/agm" name="android_hardware_qcom-caf_sm6225_audio_agm" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/audio/pal" name="android_hardware_qcom-caf_sm6225_audio_pal" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/audio/primary-hal" name="android_hardware_qcom-caf_sm6225_audio_primary-hal" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/data-ipa-cfg-mgr" name="android_hardware_qcom-caf_sm6225_data-ipa-cfg-mgr" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/dataipa" name="android_hardware_qcom-caf_sm6225_dataipa" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/display" name="android_hardware_qcom-caf_sm6225_display" groups="qcom" remote="tapaskitchen" revision="16.2" />
+  <project path="hardware/qcom-caf/sm6225/media" name="android_hardware_qcom-caf_sm6225_media" groups="qcom" remote="tapaskitchen" revision="16.2" />
+
+  <!--
+    Optional: MiuiCamera. It needs five changes in frameworks/base.
+    crDroid, Evolution X and Lunaris have them, the others do not have all.
+    Skipped unless you run:
+    repo init -g default,tapas-miuicamera
+  -->
+  <project path="device/xiaomi/tapas-miuicamera" name="android_device_xiaomi_tapas-miuicamera" groups="notdefault,tapas-miuicamera" remote="tapaskitchen" revision="16" />
+  <project path="vendor/xiaomi/tapas-miuicamera" name="android_vendor_xiaomi_tapas-miuicamera" groups="notdefault,tapas-miuicamera" remote="tapaskitchen" revision="16" clone-depth="1" />
+
+  <!--
+    Optional: kernel source, about 2.7 GB. The ROM uses the prebuilt kernel
+    and does not need it. Skipped unless you run:
+    repo init -g default,tapas-kernel-source
+  -->
+  <project path="kernel/xiaomi/tapas" name="kernel_common-android13-5.15-lts" groups="notdefault,tapas-kernel-source" remote="tapaskitchen" revision="r34" clone-depth="1" />
+
+</manifest>
