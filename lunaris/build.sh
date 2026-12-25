@@ -47,7 +47,8 @@ for try in 1 2 3 4 5 6; do
 		echo ROM-OK
 		exit 0
 	fi
-	grep -qaE 'exit=(143|137)|exit status (143|137)|signal: ?(terminated|killed)' "$log" || break
+	# A killed soong_build only leaves the word "Terminated" or "Killed" on its own line.
+	grep -qaE 'exit=(143|137)|exit status (143|137)|signal: ?(terminated|killed)|^(Terminated|Killed)$' "$log" || break
 	echo "a step was killed by the server, continuing in 2 minutes"
 	sleep 120
 done
