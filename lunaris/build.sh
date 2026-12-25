@@ -1,0 +1,50 @@
+#!/bin/bash
+# Build Lunaris 16.2 with Google apps for tapas.
+# Tries again only when the server killed a step (exit 143 or 137), not on real errors.
+# These settings are Lunaris names, so they stay here and not in the shared device tree.
+
+export WITH_GMS=true                  # Google apps
+export WITH_GMS_COMMS_SUITE=true      # Google Contacts and Messages. The dialer is the AOSP one either way
+export WITH_PIXEL_LAUNCHER=false      # Lunaris launcher only
+export TARGET_USE_GPHOTOS=true        # Photos. false = Gallery2 and Glimpse
+export TARGET_USE_MAPS=false          # from the Play Store when wanted
+export TARGET_USE_GMAIL=false
+export TARGET_USE_FILES=false
+export TARGET_USE_WALLPAPERS=false    # Pixel live and AI wallpapers
+export TARGET_FACE_UNLOCK_SUPPORTED=true
+export TARGET_ENABLE_BLUR=true
+export TARGET_LOW_END_BLUR=true       # lighter blur for the Adreno 610
+export TARGET_BOOT_ANIMATION_RES=1080
+
+export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
+# Soong counts all 251 GB of the server. The limit for this account is 64 GB.
+export NINJA_HIGHMEM_NUM_JOBS=${HIGHMEM_JOBS:-4}
+jobs=${JOBS:-32}
+
+cd "${TOP:-$HOME/lunaris}" || exit 1
+logs=$HOME/logs
+mkdir -p "$logs"
+log=$logs/lunaris-try.log
+
+date
+source build/envsetup.sh
+lunch lineage_tapas-bp4a-user || { echo "ROM-FAILED lunch"; exit 1; }
+
+for try in 1 2 3 4 5 6; do
+	echo "BUILD TRY $try $(date)"
+	m -j"$jobs" bacon > "$log" 2>&1
+	r=$?
+	cat "$log"
+	if [ $r = 0 ]; then
+		ls -l out/target/product/tapas/Lunaris-AOSP-tapas-*.zip
+		date
+		echo ROM-OK
+		exit 0
+	fi
+	grep -qaE 'exit=(143|137)|exit status (143|137)|signal: ?(terminated|killed)' "$log" || break
+	echo "a step was killed by the server, continuing in 2 minutes"
+	sleep 120
+done
+date
+echo "ROM-FAILED rc=$r"
+exit 1
