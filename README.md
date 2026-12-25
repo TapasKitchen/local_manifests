@@ -312,7 +312,7 @@ The seven `sm6225` repos have no Android 17 branch upstream. Another tapas devel
 
 | Repo | Feature | Source and branch | Android 17 status |
 |---|---|---|---|
-| android_device_xiaomi_tapas-miuicamera and android_vendor_xiaomi_tapas-miuicamera | Xiaomi camera app, from OS2.0.205.0.VMTMIXM | Ours, `17` | Ready, off by default. Needs more work, see below. |
+| android_device_xiaomi_tapas-miuicamera and android_vendor_xiaomi_tapas-miuicamera | Xiaomi camera app, from OS2.0.210.0.VMTMIXM | Ours, `17` | Ready, off by default. Needs more work, see below. |
 
 ### Optional
 
