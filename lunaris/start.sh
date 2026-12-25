@@ -8,6 +8,13 @@ if pgrep -u "$USER" -f 'soong_ui --build-mode' >/dev/null; then
 	echo "A build is already running."
 	exit 1
 fi
+# Sign on this server. Remote signing would send the private keys to other machines.
+export RBE_SIGNAPK=false
 mkdir -p "$HOME/logs"
 echo "RBE is on, service $RBE_service"
+if [ -f "${TOP:-$HOME/lunaris}/vendor/lineage-priv/keys/keys.mk" ]; then
+	echo "Signing with your own keys"
+else
+	echo "Signing with the public test keys"
+fi
 JOBS=${JOBS:-16} HIGHMEM_JOBS=${HIGHMEM_JOBS:-2} bash "$HOME/lunaris-build.sh" 2>&1 | tee -a "$HOME/logs/lunaris-rom.log"
