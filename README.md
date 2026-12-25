@@ -295,7 +295,7 @@ Look in `crash-log.txt` first. These names tell you which part failed:
 |---|---|---|---|
 | android_device_xiaomi_tapas | Device tree | Ours, `17` | Ready |
 | proprietary_vendor_xiaomi_tapas | Vendor blobs, including the Qualcomm calling apps | Ours, `17` | Ready. From official OS2.0.210.0.VMTMIXM (Android 15). Xiaomi has not released Android 16 or 17 for this phone. |
-| android_device_xiaomi_tapas-kernel | Compiled 5.15.202 kernel and drivers | Ours, `16-gki` | Ready |
+| android_device_xiaomi_tapas-kernel | Compiled 5.15.202 kernel and drivers | Ours, `17` | Ready. GPU driver from OS2.0.210.0.VMTMIXM. Xiaomi's other drivers are from OS2.0.205.0.VMTMIXM, and their code is the same in 210. |
 | android_device_xiaomi_sepolicy | Xiaomi SELinux policy | Ours, `17` | Ready, with one Android 17 build fix, untested |
 | hardware_qcom-caf_common | Picks the right Qualcomm code for this chip, and lets the calling apps start | LineageOS `lineage-24.0` + 3 commits, `17` | Ready, ported but untested |
 | android_device_qcom_sepolicy_vndr_sm6225 | Qualcomm SELinux policy | SM6225-Android-Playground `17.0` + 3 commits, `17` | Ready, ported but untested |

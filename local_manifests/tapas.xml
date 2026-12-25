@@ -9,7 +9,7 @@
 
   <!-- Device, vendor blobs, prebuilt kernel -->
   <project path="device/xiaomi/tapas" name="android_device_xiaomi_tapas" remote="tapaskitchen" revision="17" />
-  <project path="device/xiaomi/tapas-kernel" name="android_device_xiaomi_tapas-kernel" remote="tapaskitchen" revision="16-gki" clone-depth="1" />
+  <project path="device/xiaomi/tapas-kernel" name="android_device_xiaomi_tapas-kernel" remote="tapaskitchen" revision="17" clone-depth="1" />
   <project path="vendor/xiaomi/tapas" name="proprietary_vendor_xiaomi_tapas" remote="tapaskitchen" revision="17" clone-depth="1" />
 
   <!-- SELinux policy -->
