@@ -5,6 +5,7 @@
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.lunaris.maintainer=rjriajul
 
-# Phone details on the About phone page
+# Phone details on the About phone page, and our own update address
 PRODUCT_PACKAGES += \
-    LunarisSettingsResTapas
+    LunarisSettingsResTapas \
+    LunarisUpdaterResTapas

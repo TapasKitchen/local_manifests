@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Updater replaces {device} with tapas. It does not follow redirects here. -->
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/TapasKitchen/OTA/main/{device}.json</string>
+    <string name="updater_server_url_vanilla" translatable="false">https://raw.githubusercontent.com/TapasKitchen/OTA/main/vanilla/{device}.json</string>
+    <string name="menu_changelog_url" translatable="false">https://raw.githubusercontent.com/TapasKitchen/OTA/main/changelogs/%1$s.txt</string>
+</resources>

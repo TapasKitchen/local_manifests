@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "LunarisUpdaterResTapas",
+    product_specific: true,
+}

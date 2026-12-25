@@ -16,7 +16,8 @@ export TARGET_ENABLE_BLUR=true
 export TARGET_LOW_END_BLUR=true       # lighter blur for the Adreno 610
 export TARGET_BOOT_ANIMATION_RES=1080
 
-export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
+# RBE has its own cache and the server's settings for it turn ccache off.
+[ "${USE_RBE:-}" = 1 ] || export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
 # Soong counts all 251 GB of the server. The limit for this account is 64 GB.
 export NINJA_HIGHMEM_NUM_JOBS=${HIGHMEM_JOBS:-4}
 jobs=${JOBS:-32}
