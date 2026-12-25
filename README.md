@@ -300,7 +300,7 @@ Look in `crash-log.txt` first. These names tell you which part failed:
 | hardware_qcom-caf_common | Picks the right Qualcomm code for this chip, and lets the calling apps start | LineageOS `lineage-24.0` + 3 commits, `17` | Ready, ported but untested |
 | android_device_qcom_sepolicy_vndr_sm6225 | Qualcomm SELinux policy | SM6225-Android-Playground `17.0` + 3 commits, `17` | Ready, ported but untested |
 | android_hardware_xiaomi | Fingerprint and sensors | LineageOS `lineage-24.0` + 2 commits, `17` | Ready, ported but untested |
-| android_hardware_dolby | Dolby audio. The device tree and Xiaomi policy both need it. | Ours, `17` | Ready. Same code as `16.2`. |
+| android_hardware_dolby | Dolby audio. The device tree and Xiaomi policy both need it. | Ours, `17` | Ready. `16.2` plus two Android 17 crash fixes, untested. Works without LineageOS's `hardware/lineage/compat`. |
 | sm6225_audio_primary-hal, _audio_pal, _audio_agm | Sound | Ours, `17` | Ready. Same code as `16.2`, untested on 17. |
 | sm6225_display | Screen | Ours, `17` | `16.2` plus one Qualcomm fix, untested |
 | sm6225_media | Video support library | Ours, `17` | Same code as `16.2`, untested on 17 |
