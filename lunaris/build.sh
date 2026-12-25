@@ -21,7 +21,12 @@ export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
 export NINJA_HIGHMEM_NUM_JOBS=${HIGHMEM_JOBS:-4}
 jobs=${JOBS:-32}
 
+extra=$(dirname "$(readlink -f "$0")")/vendor-extra
+[ -f "$extra/product.mk" ] || { echo "ROM-FAILED $extra is missing"; exit 1; }
+
 cd "${TOP:-$HOME/lunaris}" || exit 1
+# Maintainer name and phone details. -p keeps file times, so nothing rebuilds without a change.
+mkdir -p vendor/extra && cp -rp "$extra/." vendor/extra/ || exit 1
 logs=$HOME/logs
 mkdir -p "$logs"
 log=$logs/lunaris-try.log

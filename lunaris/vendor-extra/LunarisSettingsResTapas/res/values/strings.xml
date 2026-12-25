@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lunaris_device_message" translatable="false">Redmi Note 12 4G</string>
+    <string name="lunaris_processor_code_message" translatable="false">Snapdragon® 685</string>
+    <string name="lunaris_battery_type_message" translatable="false">5000 mAh</string>
+    <string name="lunaris_screen_message" translatable="false">AMOLED 120 Hz</string>
+</resources>
