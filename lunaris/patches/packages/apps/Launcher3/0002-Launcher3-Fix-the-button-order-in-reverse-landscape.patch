@@ -1,0 +1,31 @@
+From d456eaedc50c93bc27dd8ffe7981a1ae9d7d2b5e Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sat, 26 Dec 2026 23:55:10 +0600
+Subject: [PATCH 2/2] Launcher3: Fix the button order in reverse landscape
+
+With 3-button navigation, Back and Recents were swapped when the phone is
+turned to reverse landscape. PhoneSeascapeNavLayoutter inherited the flipped
+order of landscape, but the bar is on the other side there.
+
+Android 17 has the same override. The settings for button order and
+right-to-left languages keep working.
+---
+ .../launcher3/taskbar/navbutton/PhoneSeascapeNavLayoutter.kt | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneSeascapeNavLayoutter.kt b/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneSeascapeNavLayoutter.kt
+index 2b90abcde3..b2a20f9e68 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneSeascapeNavLayoutter.kt
++++ b/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneSeascapeNavLayoutter.kt
+@@ -44,6 +44,11 @@ class PhoneSeascapeNavLayoutter(
+         space,
+     ) {
+ 
++    /** Landscape flips the default order. Seascape is turned the other way, so flip it back. */
++    override fun shouldFlipButtonOrder(): Boolean {
++        return !super.shouldFlipButtonOrder()
++    }
++
+     override fun repositionContextualButtons(buttonSize: Int) {
+         endContextualContainer.removeAllViews()
+         startContextualContainer.removeAllViews()

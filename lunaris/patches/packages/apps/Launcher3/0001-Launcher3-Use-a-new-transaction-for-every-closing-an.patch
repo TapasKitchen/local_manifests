@@ -1,0 +1,78 @@
+From 0be4807aaf8ffffde8951b624828714ec0adf4f3 Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sat, 26 Dec 2026 23:55:10 +0600
+Subject: [PATCH 1/2] Launcher3: Use a new transaction for every closing
+ animation frame
+
+The closing animations kept one SurfaceTransaction for all frames.
+SurfaceTransactionApplier.scheduleApply() hands it to the render thread, which
+merges and clears it there. The main thread can already be filling it for the
+next frame, so both threads change it at once.
+
+This fits a crash of the launcher in Lunaris 3.15:
+
+  signal 11 (SIGSEGV), fault addr 0x8
+  SurfaceComposerClient::Transaction::setMatrix
+  SurfaceTransaction$SurfaceProperties.setMatrix
+
+The crash is in the callback list of the transaction, which had two buckets
+but no bucket array. setMatrix is the first call of each frame.
+
+AOSP makes a new transaction for each frame. "Minimize per-frame allocations
+and calls in QuickstepTransitionManager" changed that, and "Merge android 17
+qpr launcher animation changes" brought it back.
+---
+ .../android/launcher3/QuickstepTransitionManager.java  | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+index 60d81dc54c..6c2304791d 100644
+--- a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
++++ b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+@@ -1919,7 +1919,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+         Point tmpPos = new Point();
+         Rect tmpRect = new Rect();
+         Rect fallbackCrop = new Rect();
+-        SurfaceTransaction transaction = new SurfaceTransaction();
+         ValueAnimator closingAnimator = ValueAnimator.ofFloat(0, 1);
+         int duration = CLOSING_TRANSITION_DURATION_MS;
+         float windowCornerRadius = getWindowCornerRadius(mLauncher);
+@@ -1939,6 +1938,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+ 
+             @Override
+             public void onUpdate(float percent, boolean initOnly) {
++                // The render thread takes over the transaction, so use a new one per frame
++                SurfaceTransaction transaction = new SurfaceTransaction();
+                 for (int i = appTargets.length - 1; i >= 0; i--) {
+                     RemoteAnimationTarget target = appTargets[i];
+                     SurfaceProperties builder = transaction.forSurface(target.leash);
+@@ -2661,7 +2662,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+         private final RectF mWidgetCropBounds = new RectF();
+ 
+         private final Rect mTmpRect = new Rect();
+-        private final SurfaceTransaction mTransaction = new SurfaceTransaction();
+ 
+         /**
+          * Constructor for SpringAnimRunner
+@@ -2713,9 +2713,11 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+ 
+         @Override
+         public void onUpdate(RectF currentRectF, float progress) {
++            // The render thread takes over the transaction, so use a new one per frame
++            SurfaceTransaction transaction = new SurfaceTransaction();
+             for (int i = mAppTargets.length - 1; i >= 0; i--) {
+                 RemoteAnimationTarget target = mAppTargets[i];
+-                SurfaceProperties builder = mTransaction.forSurface(target.leash);
++                SurfaceProperties builder = transaction.forSurface(target.leash);
+ 
+                 if (target.localBounds != null) {
+                     mTmpPos.set(target.localBounds.left, target.localBounds.top);
+@@ -2768,7 +2770,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+                             .setAlpha(1f);
+                 }
+             }
+-            mSurfaceApplier.scheduleApply(mTransaction);
++            mSurfaceApplier.scheduleApply(transaction);
+         }
+ 
+         protected float getWindowAlpha(float progress) {

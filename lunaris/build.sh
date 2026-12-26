@@ -22,12 +22,21 @@ export TARGET_BOOT_ANIMATION_RES=1080
 export NINJA_HIGHMEM_NUM_JOBS=${HIGHMEM_JOBS:-4}
 jobs=${JOBS:-32}
 
-extra=$(dirname "$(readlink -f "$0")")/vendor-extra
+here=$(dirname "$(readlink -f "$0")")
+extra=$here/vendor-extra
 [ -f "$extra/product.mk" ] || { echo "ROM-FAILED $extra is missing"; exit 1; }
+[ -d "$here/patches" ] || { echo "ROM-FAILED $here/patches is missing"; exit 1; }
 
 cd "${TOP:-$HOME/lunaris}" || exit 1
 # Maintainer name and phone details. -p keeps file times, so nothing rebuilds without a change.
 mkdir -p vendor/extra && cp -rp "$extra/." vendor/extra/ || exit 1
+# Fixes for Lunaris's own code, in the same folders as in the source. "repo sync" removes
+# them, so this puts them back. A patch that no longer fits stops the build.
+for p in $(find "$here/patches" -name '*.patch' | sort); do
+	d=$(dirname "${p#"$here/patches/"}")
+	git -C "$d" apply --check -R "$p" 2>/dev/null && continue
+	git -C "$d" am "$p" || { git -C "$d" am --abort; echo "ROM-FAILED ${p##*/} does not apply"; exit 1; }
+done
 logs=$HOME/logs
 mkdir -p "$logs"
 log=$logs/lunaris-try.log
