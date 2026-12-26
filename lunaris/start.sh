@@ -1,5 +1,7 @@
 #!/bin/bash
 # Start or continue the build by hand, from a normal login and inside tmux.
+#   start.sh            with Google apps
+#   start.sh vanilla    without them
 # ServerHive opens tmux (Byobu) at login and loads its remote build settings
 # (RBE) there. The admin wants every build to use both.
 [ -n "$TMUX" ] || { echo "Not in tmux. Log in normally, or run: tmux new -s lunaris"; exit 1; }
@@ -17,4 +19,4 @@ if [ -f "${TOP:-$HOME/lunaris}/vendor/lineage-priv/keys/keys.mk" ]; then
 else
 	echo "Signing with the public test keys"
 fi
-JOBS=${JOBS:-16} HIGHMEM_JOBS=${HIGHMEM_JOBS:-2} bash "$HOME/lunaris-build.sh" 2>&1 | tee -a "$HOME/logs/lunaris-rom.log"
+JOBS=${JOBS:-16} HIGHMEM_JOBS=${HIGHMEM_JOBS:-2} bash "$HOME/lunaris-build.sh" "$@" 2>&1 | tee -a "$HOME/logs/lunaris-rom.log"

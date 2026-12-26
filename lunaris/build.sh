@@ -1,18 +1,31 @@
 #!/bin/bash
-# Build Lunaris 16.2 with Google apps for tapas.
+# Build Lunaris 16.2 for tapas.
+#   build.sh            with Google apps
+#   build.sh vanilla    without them
 # Tries again only when the server killed a step (exit 143 or 137), not on real errors.
 # These settings are Lunaris names, so they stay here and not in the shared device tree.
 
-export WITH_GMS=true                  # Google apps
-export WITH_GMS_COMMS_SUITE=true      # Google Contacts and Messages. The dialer is the AOSP one either way
+case "${1:-gms}" in
+gms)
+	export WITH_GMS=true
+	export WITH_GMS_COMMS_SUITE=true      # Google Contacts and Messages. The dialer is the AOSP one either way
+	export TARGET_USE_GPHOTOS=true        # Photos. false = Gallery2 and Glimpse
+	export TARGET_USE_MAPS=false          # from the Play Store when wanted
+	export TARGET_USE_GMAIL=false
+	export TARGET_USE_FILES=false
+	export TARGET_USE_WALLPAPERS=false    # Pixel live and AI wallpapers
+	;;
+vanilla)
+	export WITH_GMS=false
+	;;
+*)
+	echo "ROM-FAILED unknown variant $1, use gms or vanilla"
+	exit 1
+	;;
+esac
 export WITH_PIXEL_LAUNCHER=false      # Lunaris launcher only
-export TARGET_USE_GPHOTOS=true        # Photos. false = Gallery2 and Glimpse
-export TARGET_USE_MAPS=false          # from the Play Store when wanted
-export TARGET_USE_GMAIL=false
-export TARGET_USE_FILES=false
-export TARGET_USE_WALLPAPERS=false    # Pixel live and AI wallpapers
 export TARGET_FACE_UNLOCK_SUPPORTED=true
-export TARGET_ENABLE_BLUR=true
+export TARGET_ENABLE_BLUR=true        # false removes the switch. product.mk only turns it off by default
 export TARGET_LOW_END_BLUR=true       # lighter blur for the Adreno 610
 export TARGET_BOOT_ANIMATION_RES=1080
 
@@ -44,6 +57,9 @@ log=$logs/lunaris-try.log
 date
 source build/envsetup.sh
 lunch lineage_tapas-bp4a-user || { echo "ROM-FAILED lunch"; exit 1; }
+# Empties the image folders, so no file of the other variant stays in. Compiled code is kept.
+# It also deletes the finished zip there, so save that first.
+m installclean || { echo "ROM-FAILED installclean"; exit 1; }
 
 for try in 1 2 3 4 5 6; do
 	echo "BUILD TRY $try $(date)"
