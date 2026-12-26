@@ -9,3 +9,8 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PACKAGES += \
     LunarisSettingsResTapas \
     LunarisUpdaterResTapas
+
+# Google's Wallpaper & style crashes on the vector thumbnail of the bundled
+# Atmosphere Effect app. This gives it the same picture as a PNG.
+PRODUCT_PACKAGES += \
+    AtmosphereEffectResTapas
