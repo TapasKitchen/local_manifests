@@ -14,3 +14,10 @@ PRODUCT_PACKAGES += \
 # Atmosphere Effect app. This gives it the same picture as a PNG.
 PRODUCT_PACKAGES += \
     AtmosphereEffectResTapas
+
+# Point Android to the Lunaris launcher, and leave out the overlays that are only
+# for the Pixel launcher
+ifneq ($(WITH_PIXEL_LAUNCHER),true)
+PRODUCT_PACKAGES += \
+    FrameworkLauncherResTapas
+endif

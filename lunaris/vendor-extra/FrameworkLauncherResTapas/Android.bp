@@ -1,0 +1,14 @@
+// We do not ship the Pixel launcher. FrameworkPixellauncher stays, because it
+// also sets the smartspace and search services. This one only points its two
+// launcher entries back to the Lunaris launcher.
+runtime_resource_overlay {
+    name: "FrameworkLauncherResTapas",
+    product_specific: true,
+    overrides: [
+        "PixelLauncherNoGestureHintOverlay",
+        "PixelLauncherOverlay",
+        "PixelLauncherOverlayCustom",
+        "PixelLauncherOverlayThemePicker",
+        "SystemUIPixellauncher",
+    ],
+}
