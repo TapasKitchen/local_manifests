@@ -5,6 +5,12 @@
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.lunaris.maintainer=rjriajul
 
+# Blur is off until the user turns it on in Settings. With blur, half of the launcher
+# frames are late on the Adreno 610. Lunaris sets this to true in the system partition,
+# and the product partition is read last.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.custom.blur.enable=false
+
 # Phone details on the About phone page, and our own update address
 PRODUCT_PACKAGES += \
     LunarisSettingsResTapas \

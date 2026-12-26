@@ -1,0 +1,46 @@
+From 81edca81c187841fd5f3b2cfe079d0dd5b148ad0 Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sun, 27 Dec 2026 00:22:50 +0600
+Subject: [PATCH 3/3] Launcher3: Follow the blur default in the back animation
+
+The back to home animation read disable_window_blurs with "blur on" as the
+default. When the user never touched the switch and the ROM turns blur off by
+default (ro.custom.blur.enable=false), it still asked for blur.
+
+Ask the window manager like the rest of the launcher does. It knows the
+default, the switch and battery saver.
+---
+ .../quickstep/LauncherBackAnimationController.java    | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/quickstep/src/com/android/quickstep/LauncherBackAnimationController.java b/quickstep/src/com/android/quickstep/LauncherBackAnimationController.java
+index 350b6ecabc..4f6d2b7072 100644
+--- a/quickstep/src/com/android/quickstep/LauncherBackAnimationController.java
++++ b/quickstep/src/com/android/quickstep/LauncherBackAnimationController.java
+@@ -38,9 +38,9 @@ import android.graphics.Rect;
+ import android.graphics.RectF;
+ import android.os.Handler;
+ import android.os.RemoteException;
+-import android.provider.Settings;
+ import android.util.Log;
+ import android.view.Choreographer;
++import android.view.CrossWindowBlurListeners;
+ import android.view.IRemoteAnimationFinishedCallback;
+ import android.view.IRemoteAnimationRunner;
+ import android.view.RemoteAnimationTarget;
+@@ -481,12 +481,9 @@ public class LauncherBackAnimationController {
+     }
+ 
+     private void setBlur(int blurRadius) {
+-        if (Settings.Global.getInt(mLauncher.getContentResolver(),
+-                Settings.Global.DISABLE_WINDOW_BLURS, 0) == 1) {
+-            mTransaction.setBackgroundBlurRadius(mScrimLayer, 0);
+-        } else {
+-            mTransaction.setBackgroundBlurRadius(mScrimLayer, blurRadius);
+-        }
++        mTransaction.setBackgroundBlurRadius(mScrimLayer,
++                CrossWindowBlurListeners.getInstance().isCrossWindowBlurEnabled()
++                        ? blurRadius : 0);
+     }
+ 
+     /** Transform the target window to match the target rect. */

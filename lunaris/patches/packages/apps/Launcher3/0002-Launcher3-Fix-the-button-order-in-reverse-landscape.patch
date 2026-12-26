@@ -1,7 +1,7 @@
 From d456eaedc50c93bc27dd8ffe7981a1ae9d7d2b5e Mon Sep 17 00:00:00 2001
 From: rjriajul <rj@rj1.dev>
 Date: Sat, 26 Dec 2026 23:55:10 +0600
-Subject: [PATCH 2/2] Launcher3: Fix the button order in reverse landscape
+Subject: [PATCH 2/3] Launcher3: Fix the button order in reverse landscape
 
 With 3-button navigation, Back and Recents were swapped when the phone is
 turned to reverse landscape. PhoneSeascapeNavLayoutter inherited the flipped
