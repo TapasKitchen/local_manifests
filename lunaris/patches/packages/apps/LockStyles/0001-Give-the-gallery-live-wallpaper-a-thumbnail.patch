@@ -1,0 +1,28 @@
+From 0bb83ef95ddd51fbe5024e927ed4b3753a1e3e32 Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sun, 27 Dec 2026 00:22:50 +0600
+Subject: [PATCH] Give the gallery live wallpaper a thumbnail
+
+Google's Wallpaper & style crashes on a live wallpaper without a bitmap
+thumbnail:
+
+  IOException: Couldn't decode thumbnail bitmap for
+  org.lunaris.lockstyles.GalleryWallpaperService
+
+Users then cannot open the wallpaper list at all. Use one of the pictures the
+wallpaper already ships.
+---
+ res/xml/gallery_wallpaper.xml | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/res/xml/gallery_wallpaper.xml b/res/xml/gallery_wallpaper.xml
+index 47f367e..8aa7d16 100644
+--- a/res/xml/gallery_wallpaper.xml
++++ b/res/xml/gallery_wallpaper.xml
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+     android:description="@string/gallery_live_wallpaper_description"
+-    android:showMetadataInPreview="false" />
++    android:showMetadataInPreview="false"
++    android:thumbnail="@drawable/gallery_wallwidgy_0" />
