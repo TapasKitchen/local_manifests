@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Updater replaces {variant} with GMS or VANILLA and {device} with tapas -->
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/TapasKitchen/OTA/main/axion/{variant}/{device}.json</string>
+</resources>
