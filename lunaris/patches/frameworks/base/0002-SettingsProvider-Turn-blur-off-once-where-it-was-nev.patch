@@ -1,0 +1,70 @@
+From c0a44ed232ec0abc8f5f844e0824428a117d537a Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sun, 27 Dec 2026 11:38:36 +0600
+Subject: [PATCH 2/2] SettingsProvider: Turn blur off once where it was never
+ chosen
+
+LineageSettingsProvider stored disable_window_blurs=0 on the first boot of the
+earlier builds, so a new default does not reach phones that are updated.
+
+This sets it to 1 one time, and only if the stored value still belongs to
+"android", which means it is the one from the first boot. When the user has used
+the switch in Settings or the quick settings tile, the value belongs to that app
+and stays. A global setting of its own, tapas_blur_off_once_done, marks the step
+as done, so no database version is used and blur stays on if the user turns it
+back on.
+---
+ .../providers/settings/SettingsProvider.java  | 30 +++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+index 3ee4da5..fb3c02c 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+@@ -202,6 +202,9 @@ public class SettingsProvider extends ContentProvider {
+ 
+     private static final String LOG_TAG = "SettingsProvider";
+ 
++    /** Global setting that marks the one-time blur change as done. */
++    private static final String BLUR_OFF_ONCE_DONE = "tapas_blur_off_once_done";
++
+     public static final String TABLE_SYSTEM = "system";
+     public static final String TABLE_SECURE = "secure";
+     public static final String TABLE_GLOBAL = "global";
+@@ -3673,9 +3676,36 @@ public class SettingsProvider extends ContentProvider {
+             // Upgrade the settings to the latest version.
+             UpgradeController upgrader = new UpgradeController(userId, deviceId);
+             upgrader.upgradeIfNeededLocked();
++            if (userId == UserHandle.USER_SYSTEM && deviceId == Context.DEVICE_ID_DEFAULT) {
++                turnBlurOffOnceLocked();
++            }
+             return true;
+         }
+ 
++        /**
++         * Earlier builds stored "blur on" for everyone on the first boot. Turns it off one time,
++         * but only where that default is still in place. Once the user has used the switch or the
++         * quick settings tile, the setting belongs to that app, and their choice stays.
++         */
++        private void turnBlurOffOnceLocked() {
++            final SettingsState globalSettings = getSettingsLocked(
++                    SETTINGS_TYPE_GLOBAL, UserHandle.USER_SYSTEM, Context.DEVICE_ID_DEFAULT);
++            if (!globalSettings.getSettingLocked(BLUR_OFF_ONCE_DONE).isNull()) {
++                return;
++            }
++            // Same file as the setting below, so both are saved together.
++            globalSettings.insertSettingLocked(BLUR_OFF_ONCE_DONE, "1", null, true,
++                    SettingsState.SYSTEM_PACKAGE_NAME);
++
++            final Setting blur =
++                    globalSettings.getSettingLocked(Settings.Global.DISABLE_WINDOW_BLURS);
++            if ("0".equals(blur.getValue())
++                    && SettingsState.SYSTEM_PACKAGE_NAME.equals(blur.getPackageName())) {
++                globalSettings.insertSettingLocked(Settings.Global.DISABLE_WINDOW_BLURS, "1", null,
++                        true, SettingsState.SYSTEM_PACKAGE_NAME);
++            }
++        }
++
+         private void ensureSettingsStateLocked(long key) {
+             if (mSettingsStates.get(key) == null) {
+                 final int maxBytesPerPackage = getMaxBytesPerPackageForType(
