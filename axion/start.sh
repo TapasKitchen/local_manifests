@@ -19,4 +19,4 @@ if [ -f "${TOP:-$HOME/axion}/vendor/lineage-priv/keys/keys.mk" ]; then
 else
 	echo "Signing with the public test keys"
 fi
-JOBS=${JOBS:-16} HIGHMEM_JOBS=${HIGHMEM_JOBS:-2} bash "$HOME/axion-build.sh" "$@" 2>&1 | tee -a "$HOME/logs/axion-rom.log"
+JOBS=${JOBS:-16} HIGHMEM_JOBS=${HIGHMEM_JOBS:-2} bash "$(dirname "$(readlink -f "$0")")/build.sh" "$@" 2>&1 | tee -a "$HOME/logs/axion-rom.log"
