@@ -5,7 +5,7 @@
 set -uo pipefail
 
 top=${TOP:-$HOME/lunaris}
-manifest=${MANIFEST_URL:-https://raw.githubusercontent.com/TapasKitchen/local_manifests/rjriajul/tapas-16-branches/local_manifests/tapas-16.xml}
+manifest=${MANIFEST_URL:-https://raw.githubusercontent.com/TapasKitchen/local_manifests/luna/local_manifests/tapas-16.xml}
 groups=default
 [ "${MIUICAMERA:-1}" = 1 ] && groups=default,tapas-miuicamera
 
