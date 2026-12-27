@@ -6,8 +6,12 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.lunaris.maintainer=rjriajul
 
 # Blur is off until the user turns it on in Settings. With blur, half of the launcher
-# frames are late on the Adreno 610. Lunaris sets this to true in the system partition,
-# and the product partition is read last.
+# frames are late on the Adreno 610. On the first boot, LineageSettingsProvider stores
+# def_disable_window_blurs from the overlay folder as the user's setting.
+PRODUCT_PACKAGE_OVERLAYS += vendor/extra/overlay
+
+# What apps assume while nothing is stored. Lunaris sets this to true in the system
+# partition, and the product partition is read last.
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.custom.blur.enable=false
 

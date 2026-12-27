@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1 = no window blur. Written to Settings.Global on the first boot. -->
+    <integer name="def_disable_window_blurs">1</integer>
+</resources>
