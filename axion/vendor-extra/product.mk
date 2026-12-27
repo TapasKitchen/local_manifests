@@ -9,3 +9,9 @@ PRODUCT_PACKAGE_OVERLAYS += vendor/extra/overlay
 # Our own update address, separate for Google apps and vanilla
 PRODUCT_PACKAGES += \
     AxionUpdaterResTapas
+
+# Google's setup screen has its own time zone list, without Dhaka
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    SetupWizardResTapas
+endif
