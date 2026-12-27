@@ -6,8 +6,8 @@ set -uo pipefail
 
 top=${TOP:-$HOME/axion}
 manifest=${MANIFEST_URL:-https://raw.githubusercontent.com/TapasKitchen/local_manifests/luna/local_manifests/tapas-16.xml}
-groups=default,-infra,-tools
-[ "${MIUICAMERA:-1}" = 1 ] && groups=default,-infra,-tools,tapas-miuicamera
+groups=default
+[ "${MIUICAMERA:-1}" = 1 ] && groups=default,tapas-miuicamera
 
 die() { echo "$*"; date; echo SYNC-FAILED; exit 1; }
 
