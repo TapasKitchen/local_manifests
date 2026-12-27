@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "SetupWizardResTapas",
+    product_specific: true,
+}

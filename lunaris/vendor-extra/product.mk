@@ -25,6 +25,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     AtmosphereEffectResTapas
 
+# Google's setup screen has its own time zone list, without Dhaka
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    SetupWizardResTapas
+endif
+
 # Point Android to the Lunaris launcher, and leave out the overlays that are only
 # for the Pixel launcher
 ifneq ($(WITH_PIXEL_LAUNCHER),true)
