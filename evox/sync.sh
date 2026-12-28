@@ -4,7 +4,6 @@
 #   MIUICAMERA=0 bash sync.sh    without it
 set -uo pipefail
 
-here=$(dirname "$(readlink -f "$0")")
 top=${TOP:-$HOME/evox}
 manifest=${MANIFEST_URL:-https://raw.githubusercontent.com/TapasKitchen/local_manifests/main/local_manifests/tapas.xml}
 groups=default
@@ -13,7 +12,6 @@ groups=default
 die() { echo "$*"; date; echo SYNC-FAILED; exit 1; }
 
 date
-[ -f "$here/tapas_evox.xml" ] || die "$here/tapas_evox.xml is missing"
 free=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9)
 [ "$free" -ge 500 ] || die "only $free GB free, 500 GB needed"
 mkdir -p "$top" && cd "$top" || die "cannot enter $top"
@@ -23,7 +21,6 @@ mkdir -p "$top" && cd "$top" || die "cannot enter $top"
 repo init -u https://github.com/Evolution-X/manifest -b cnb --depth=1 --git-lfs --no-clone-bundle -g "$groups" </dev/null || die "repo init failed"
 mkdir -p .repo/local_manifests
 curl -fsSL "$manifest" -o .repo/local_manifests/tapas.xml || die "cannot download tapas.xml"
-cp "$here/tapas_evox.xml" .repo/local_manifests/ || die "cannot copy tapas_evox.xml"
 
 synced=
 for i in 1 2 3; do
