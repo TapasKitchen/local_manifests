@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Evolution X only, on top of tapas.xml. Repo reads these files in alphabetical order,
+  and "_" comes after ".", so this one is read second.
+-->
+<manifest>
+  <!--
+    tapas.xml replaces the Qualcomm common repo with the links LineageOS 24.0 has.
+    Evolution X also ships the msm8996 HALs and links two guard files for them.
+    Without the guards their modules clash with the ones of the other chips.
+  -->
+  <extend-project name="hardware_qcom-caf_common">
+    <linkfile src="os_pickup.bp" dest="hardware/qcom-caf/msm8996/Android.bp" />
+    <linkfile src="os_pickup.mk" dest="hardware/qcom-caf/msm8996/Android.mk" />
+  </extend-project>
+</manifest>

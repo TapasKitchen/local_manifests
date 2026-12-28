@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.evolution.updater.overlay.evox_tapas">
+    <overlay
+        android:isStatic="true"
+        android:priority="350"
+        android:targetPackage="org.evolution.updater" />
+</manifest>
