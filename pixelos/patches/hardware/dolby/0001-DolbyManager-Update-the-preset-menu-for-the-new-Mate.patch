@@ -1,0 +1,35 @@
+From fa2cc4f135019a5f74b2dd64b3b3743140ce2914 Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Wed, 30 Dec 2026 17:05:49 +0000
+Subject: [PATCH] DolbyManager: Update the preset menu for the new Material 3
+
+The menuAnchor call without a type is gone, and ExposedDropdownMenu needs its own import.
+---
+ DolbyManager/src/co/aospa/dolby/geq/ui/PresetSelector.kt | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/DolbyManager/src/co/aospa/dolby/geq/ui/PresetSelector.kt b/DolbyManager/src/co/aospa/dolby/geq/ui/PresetSelector.kt
+index 45fcb1f..c26a998 100644
+--- a/DolbyManager/src/co/aospa/dolby/geq/ui/PresetSelector.kt
++++ b/DolbyManager/src/co/aospa/dolby/geq/ui/PresetSelector.kt
+@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.Delete
+ import androidx.compose.material.icons.filled.Edit
+ import androidx.compose.material3.DropdownMenuItem
+ import androidx.compose.material3.ExperimentalMaterial3Api
++import androidx.compose.material3.ExposedDropdownMenu
++import androidx.compose.material3.ExposedDropdownMenuAnchorType
+ import androidx.compose.material3.ExposedDropdownMenuBox
+ import androidx.compose.material3.ExposedDropdownMenuDefaults
+ import androidx.compose.material3.Text
+@@ -76,7 +78,7 @@ fun PresetSelector(viewModel: EqualizerViewModel) {
+                     )
+                 },
+                 colors = ExposedDropdownMenuDefaults.textFieldColors(),
+-                modifier = Modifier.menuAnchor()
++                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                     // prevent keyboard from popping up
+                     .focusProperties { canFocus = false }
+             )
+-- 
+2.43.0
+
