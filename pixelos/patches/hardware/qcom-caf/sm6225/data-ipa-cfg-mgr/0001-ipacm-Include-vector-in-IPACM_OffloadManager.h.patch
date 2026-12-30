@@ -1,0 +1,24 @@
+From 63d3188a0dbbf59b260cddc53eb2a2822a0d4817 Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Wed, 30 Dec 2026 16:21:05 +0000
+Subject: [PATCH] ipacm: Include <vector> in IPACM_OffloadManager.h
+
+---
+ ipacm/inc/IPACM_OffloadManager.h | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/ipacm/inc/IPACM_OffloadManager.h b/ipacm/inc/IPACM_OffloadManager.h
+index 146fde8..a3630f6 100644
+--- a/ipacm/inc/IPACM_OffloadManager.h
++++ b/ipacm/inc/IPACM_OffloadManager.h
+@@ -31,6 +31,7 @@
+ 
+ #include <list>
+ #include <stdint.h>
++#include <vector>
+ #include <IOffloadManager.h>
+ #include "IPACM_Defs.h"
+ 
+-- 
+2.43.0
+

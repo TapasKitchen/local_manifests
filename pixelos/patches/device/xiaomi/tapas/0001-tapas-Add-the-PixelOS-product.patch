@@ -1,0 +1,58 @@
+From 697f7007b8c1ec241e0e10521312938400c18d2b Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Wed, 30 Dec 2026 16:21:05 +0000
+Subject: [PATCH] tapas: Add the PixelOS product
+
+---
+ AndroidProducts.mk |  1 +
+ custom_tapas.mk    | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 29 insertions(+)
+ create mode 100644 custom_tapas.mk
+
+diff --git a/AndroidProducts.mk b/AndroidProducts.mk
+index 7d8ec2c..8b785f2 100644
+--- a/AndroidProducts.mk
++++ b/AndroidProducts.mk
+@@ -5,4 +5,5 @@
+ #
+ 
+ PRODUCT_MAKEFILES := \
++    $(LOCAL_DIR)/custom_tapas.mk \
+     $(LOCAL_DIR)/lineage_tapas.mk
+diff --git a/custom_tapas.mk b/custom_tapas.mk
+new file mode 100644
+index 0000000..7e91c5d
+--- /dev/null
++++ b/custom_tapas.mk
+@@ -0,0 +1,28 @@
++#
++# Copyright (C) 2023 The LineageOS Project
++#
++# SPDX-License-Identifier: Apache-2.0
++#
++# Inherit from those products. Most specific first.
++$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
++$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
++
++# Inherit from tapas device
++$(call inherit-product, device/xiaomi/tapas/device.mk)
++
++# Inherit some common PixelOS stuff.
++$(call inherit-product, vendor/custom/config/common_full_phone.mk)
++TARGET_SCREEN_WIDTH := 1080
++
++PRODUCT_NAME := custom_tapas
++PRODUCT_DEVICE := tapas
++PRODUCT_MANUFACTURER := Xiaomi
++PRODUCT_BRAND := Redmi
++PRODUCT_MODEL := Redmi Note 12 4G
++
++PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
++
++PRODUCT_BUILD_PROP_OVERRIDES += \
++    BuildDesc="tapas_global-user 15 AQ3A.240829.003 OS2.0.210.0.VMTMIXM release-keys" \
++    BuildFingerprint=Redmi/tapas_global/tapas:15/AQ3A.240829.003/OS2.0.210.0.VMTMIXM:user/release-keys \
++    DeviceProduct=tapas
+-- 
+2.43.0
+

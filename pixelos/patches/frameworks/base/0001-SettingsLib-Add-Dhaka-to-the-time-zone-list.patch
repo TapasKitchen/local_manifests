@@ -1,0 +1,23 @@
+From b2090ea3419c3a468e85dcba7f3b422acf1bc3af Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sun, 27 Dec 2026 11:35:45 +0600
+Subject: [PATCH 1/2] SettingsLib: Add Dhaka to the time zone list
+
+The list goes from Almaty to Yangon, so people in Bangladesh cannot choose their
+own time zone in the setup screen.
+---
+ packages/SettingsLib/res/xml/timezones.xml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/packages/SettingsLib/res/xml/timezones.xml b/packages/SettingsLib/res/xml/timezones.xml
+index 4cea32a..a5ae92b 100644
+--- a/packages/SettingsLib/res/xml/timezones.xml
++++ b/packages/SettingsLib/res/xml/timezones.xml
+@@ -64,6 +64,7 @@
+     <timezone id="Asia/Colombo"></timezone>
+     <timezone id="Asia/Kathmandu"></timezone>
+     <timezone id="Asia/Almaty"></timezone>
++    <timezone id="Asia/Dhaka"></timezone>
+     <timezone id="Asia/Yangon"></timezone>
+     <timezone id="Asia/Krasnoyarsk"></timezone>
+     <timezone id="Asia/Bangkok"></timezone>

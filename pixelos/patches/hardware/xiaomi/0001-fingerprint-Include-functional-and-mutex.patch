@@ -1,0 +1,42 @@
+From e71c78a33295d327a41f4ea391a207926591b26d Mon Sep 17 00:00:00 2001
+From: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date: Thu, 3 Dec 2026 15:11:07 +0400
+Subject: [PATCH] fingerprint: Include <functional> and <mutex> where they are
+ used
+
+Android 17 QPR2 builds C++ as gnu++23, and libc++ drops the transitive
+includes it keeps for older standards. The AIDL Session builds its
+lockout timer action as a std::function without including <functional>,
+and the HIDL BiometricsFingerprint declares a std::mutex member without
+including <mutex>.
+
+Change-Id: I5705e0e1a0771632561b4aa6d502a3b00cbdb390
+---
+ aidl/fingerprint/Session.cpp                        | 1 +
+ hidl/biometrics/fingerprint/BiometricsFingerprint.h | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/aidl/fingerprint/Session.cpp b/aidl/fingerprint/Session.cpp
+index b935731..7b21d46 100644
+--- a/aidl/fingerprint/Session.cpp
++++ b/aidl/fingerprint/Session.cpp
+@@ -4,6 +4,7 @@
+  * SPDX-License-Identifier: Apache-2.0
+  */
+ 
++#include <functional>
+ #include <thread>
+ 
+ #include "Legacy2Aidl.h"
+diff --git a/hidl/biometrics/fingerprint/BiometricsFingerprint.h b/hidl/biometrics/fingerprint/BiometricsFingerprint.h
+index bd822f0..05e4633 100644
+--- a/hidl/biometrics/fingerprint/BiometricsFingerprint.h
++++ b/hidl/biometrics/fingerprint/BiometricsFingerprint.h
+@@ -13,6 +13,7 @@
+ #include <hidl/MQDescriptor.h>
+ #include <hidl/Status.h>
+ #include <log/log.h>
++#include <mutex>
+ #include "UdfpsHandler.h"
+ #include "fingerprint.h"
+ 

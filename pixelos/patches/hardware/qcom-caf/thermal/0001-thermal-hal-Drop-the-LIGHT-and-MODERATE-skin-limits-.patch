@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Wed, 30 Dec 2026 16:09:07 +0600
+Subject: [PATCH] thermal-hal: Drop the LIGHT and MODERATE skin limits for
+ khaje
+
+The skin sensor of khaje reported "light" from 36.5 degrees and "moderate" from
+40. A phone in normal use reaches both, and every boot we have a full log of
+passed 40. At "moderate" Android holds back most background jobs, such as sync
+and backups, and stops optimising apps.
+
+The Redmi Note 12 (tapas) with OS2.0.210.0.VMTMIXM starts at SEVERE with 46.5
+degrees and has no lower step. SEVERE and everything above stay as they are.
+
+20a792e relaxed the same two limits for volcano for the same reason.
+---
+ thermalConfig.cpp | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/thermalConfig.cpp b/thermalConfig.cpp
+index afd7b30..2e8cb38 100644
+--- a/thermalConfig.cpp
++++ b/thermalConfig.cpp
+@@ -129,62 +129,60 @@ namespace thermal {
+ 		"cpu-1-3",
+ 	};
+ 
+ 	std::vector<struct target_therm_cfg> sensor_cfg_khaje =
+ 	{
+ 		{
+ 			TemperatureType::CPU,
+ 			cpu_sensors_khaje,
+ 			"",
+ 			{
+ 			[SEVERE] = 95000,
+ 			[SHUTDOWN] = 115000,
+ 			},
+ 			true,
+ 		},
+ 		{
+ 			TemperatureType::GPU,
+ 			{ "gpu" },
+ 			"GPU",
+ 			{
+ 			[SEVERE] = 95000,
+ 			[SHUTDOWN] = 115000,
+ 			},
+ 			true,
+ 		},
+ 		{
+ 			TemperatureType::SKIN,
+ 			{ "xo-therm" },
+ 			"skin",
+ 			{
+-			[LIGHT] = 36500,
+-			[MODERATE] = 40000,
+ 			[SEVERE] = 46500,
+ 			[CRITICAL] = 50000,
+ 			[EMERGENCY] = 55000,
+ 			[SHUTDOWN] = 95000,
+ 			},
+ 			true,
+ 		},
+ 		{
+ 			TemperatureType::BCL_VOLTAGE,
+ 			{ "vbat" },
+ 			"vbat",
+ 			{
+ 			[SEVERE] = 3000,
+ 			[SHUTDOWN] = 2800,
+ 			},
+ 			false,
+ 		},
+ 		{
+ 			TemperatureType::BCL_CURRENT,
+ 			{ "pm7250b-ibat-lvl0" },
+ 			"ibat",
+ 			{
+ 			[SEVERE] = 5500,
+ 			[SHUTDOWN] = 6000,
+ 			},
+ 			true,
+ 			true,
+ 		},
+ 		{
+ 			TemperatureType::BCL_PERCENTAGE,
+-- 
+2.56.1.windows.2
+

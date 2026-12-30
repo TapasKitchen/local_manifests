@@ -1,0 +1,44 @@
+From b40a9ee2436c0c86e1487acab763fed75da21efa Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Wed, 30 Dec 2026 16:21:05 +0000
+Subject: [PATCH] pal: Include <functional> and <mutex> where they are used
+
+Android 17 QPR2 builds C++ as gnu++23, where libc++ drops transitive includes.
+---
+ ipc/HwBinders/pal_ipc_client/src/pal_client_wrapper.cpp | 1 +
+ utils/inc/ChargerListener.h                             | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/ipc/HwBinders/pal_ipc_client/src/pal_client_wrapper.cpp b/ipc/HwBinders/pal_ipc_client/src/pal_client_wrapper.cpp
+index 3dfea8d..21aed8e 100644
+--- a/ipc/HwBinders/pal_ipc_client/src/pal_client_wrapper.cpp
++++ b/ipc/HwBinders/pal_ipc_client/src/pal_client_wrapper.cpp
+@@ -37,6 +37,7 @@
+ #include <hidl/MQDescriptor.h>
+ #include <hidl/Status.h>
+ #include <log/log.h>
++#include <mutex>
+ #include "PalApi.h"
+ #include "inc/PalCallback.h"
+ 
+diff --git a/utils/inc/ChargerListener.h b/utils/inc/ChargerListener.h
+index 23f2354..9cb878a 100644
+--- a/utils/inc/ChargerListener.h
++++ b/utils/inc/ChargerListener.h
+@@ -30,12 +30,12 @@
+ #define _CHARGER_LISTENER_H_
+ 
+ #include <sys/epoll.h>
++#include <functional>
+ #ifdef ANDROID
+ #include <bits/epoll_event.h>
+ #else
+ #include <fcntl.h>
+ #include <cstring>
+-#include <functional>
+ #endif
+ 
+ #define MAX_EVENTS 3
+-- 
+2.43.0
+
