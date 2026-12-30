@@ -2,6 +2,8 @@
 # Build Lunaris 16.2 for tapas.
 #   build.sh            with Google apps
 #   build.sh vanilla    without them
+#   SIGN_LATER=1 build.sh ...   public test keys and no update zip. Keeps the target files
+#                               and the tools, to sign on a machine that may have the keys.
 # Tries again only when the server killed a step (exit 143 or 137), not on real errors.
 # These settings are Lunaris names, so they stay here and not in the shared device tree.
 
@@ -50,6 +52,11 @@ for p in $(find "$here/patches" -name '*.patch' | sort); do
 	git -C "$d" apply --check -R "$p" 2>/dev/null && continue
 	git -C "$d" am "$p" || { git -C "$d" am --abort; echo "ROM-FAILED ${p##*/} does not apply"; exit 1; }
 done
+goals=bacon
+if [ "${SIGN_LATER:-}" = 1 ]; then
+	[ ! -e vendor/lineage-priv ] || { echo "ROM-FAILED vendor/lineage-priv is there, but SIGN_LATER is for test keys"; exit 1; }
+	goals="target-files-package otatools-package"    # bacon deletes the target files at its end
+fi
 logs=$HOME/logs
 mkdir -p "$logs"
 log=$logs/lunaris-try.log
@@ -63,11 +70,15 @@ m installclean || { echo "ROM-FAILED installclean"; exit 1; }
 
 for try in 1 2 3 4 5 6; do
 	echo "BUILD TRY $try $(date)"
-	m -j"$jobs" bacon > "$log" 2>&1
+	m -j"$jobs" $goals > "$log" 2>&1
 	r=$?
 	cat "$log"
 	if [ $r = 0 ]; then
-		ls -l out/target/product/tapas/Lunaris-AOSP-tapas-*.zip
+		if [ "$goals" = bacon ]; then
+			ls -l out/target/product/tapas/Lunaris-AOSP-tapas-*.zip
+		else
+			ls -l out/target/product/tapas/obj/PACKAGING/{target_files,otatools}_intermediates/*.zip
+		fi
 		date
 		echo ROM-OK
 		exit 0
