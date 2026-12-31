@@ -102,6 +102,16 @@ repo sync
 
 Success: it ends with `repo sync has finished successfully`. If it stops with a network error, run it again; it continues where it stopped. If an error names a `TapasKitchen` repo, check that the repo and branch in `tapas.xml` exist on GitHub.
 
+**3.4 Add the tapas fixes.** Do this after every `repo sync`. One patch fixes silent calls after a crash of the sound service, the other five are for MiuiCamera.
+
+```bash
+git clone -b lineage https://github.com/TapasKitchen/local_manifests.git ~/tapas
+cd ~/android/lineage
+bash ~/tapas/lineage/apply.sh
+```
+
+Success: it ends with `All fixes are in.` Skip the `git clone` line if `~/tapas` already exists.
+
 ## Part 4. Build
 
 **4.1 Optional: speed up later builds**
@@ -328,7 +338,7 @@ Not needed: the `AnyKernel3`, `Updater` and `android_lineage` forks, `android_fr
 
 - **Calls, SMS and mobile data.** We removed the Qualcomm file that replaced parts of Android's phone code, because it does not fit Android 17. The calling apps now come unmodified from Xiaomi's 210 package, set up the way official LineageOS does it on other Xiaomi phones. A script found nothing missing that these features use, but that does not prove calls work. Do Part 7 first.
   - *Last resort, no VoLTE or VoWiFi:* in `device/xiaomi/tapas/rros/Telephony/res/values/config.xml`, delete the text `org.codeaurora.ims` and `vendor.qti.imsrcs`, but keep the tags around them. Then build and install again.
-- **MiuiCamera.** Leave it off for the first build. It also needs our `17` branch of `frameworks/base`, which has five extra patches and is not on GitHub yet. The LineageOS camera app, Aperture, is included.
+- **MiuiCamera.** Leave it off for the first build. It also needs the five `frameworks/base` patches from step 3.4. The LineageOS camera app, Aperture, is included.
 - **Bluetooth sound.** Another topaz developer (`Sype0`) found that Bluetooth headphones stayed silent until he turned off "A2DP offload" on his LineageOS build. If you get no sound, test that setting first.
 - **Charging while switched off.** On the Android 16 ROM the charging screen shows 0%, but the phone charges. We have not fixed this.
 - **Kernel.** It is a binary built by the upstream team, not by us, so we cannot confirm what source it came from. Updating 5.15.202 to 5.15.227 is a later job that needs a compile and a phone test.

@@ -1,0 +1,85 @@
+From 9335708aa4dce851f905ceff0668af76668dd61e Mon Sep 17 00:00:00 2001
+From: rjriajul <rj@rj1.dev>
+Date: Sun, 27 Dec 2026 00:44:38 +0600
+Subject: [PATCH] mediautils: Do not cache a service that is already dead
+
+After a crash of audioserver, an app could be stuck with its old connection
+until it was restarted. Every call then failed with -32 (DEAD_OBJECT). In
+com.qti.phone this means silent calls: the audio HAL never hears that a call
+has started.
+
+How it happens:
+- The app gets the death notification and drops the service.
+- It asks for the service again before servicemanager has handled the same
+  death. servicemanager still returns the old binder.
+- libbinder already sent the death notification of that binder, so
+  linkToDeath() fails. ServiceHandler only logs this and keeps the service.
+  It is never told about the death again.
+
+An app that has several calls in a row waiting when audioserver dies, like
+com.qti.phone, can hit this moment.
+
+Ignore a binder that this process knows is dead, both when asking for the
+service and in the notification of a new one. The caller then waits for the
+restarted service as usual.
+
+Test: this header with a stand-in for binder. Before: -32 for good. After: the
+next call works, also after a second crash. Restarts without the race work as
+before.
+---
+ .../utils/include/mediautils/BinderGenericUtils.h  | 14 ++++++++++++++
+ media/utils/include/mediautils/ServiceSingleton.h  |  9 ++++++++-
+ 2 files changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/media/utils/include/mediautils/BinderGenericUtils.h b/media/utils/include/mediautils/BinderGenericUtils.h
+index 52ebd3b..a985c97 100644
+--- a/media/utils/include/mediautils/BinderGenericUtils.h
++++ b/media/utils/include/mediautils/BinderGenericUtils.h
+@@ -76,6 +76,20 @@ static inline bool isSameInterface(const std::shared_ptr<::ndk::ICInterface>& a,
+     return a == b || (a && b && a->asBinder() == b->asBinder());
+ }
+ 
++/**
++ * Returns false if this process already knows that the remote service has died.
++ *
++ * ServiceManager handles a service's death on its own, so for a moment after we
++ * got the death notification it still returns the old binder.
++ */
++static inline bool isServiceAlive(const sp<IInterface>& service) {
++    return IInterface::asBinder(service)->isBinderAlive();
++}
++
++static inline bool isServiceAlive(const std::shared_ptr<::ndk::ICInterface>& service) {
++    return AIBinder_isAlive(service->asBinder().get());
++}
++
+ /**
+  * Returns either a sp<Interface> or a std::shared_ptr<Interface> from a Binder object.
+  *
+diff --git a/media/utils/include/mediautils/ServiceSingleton.h b/media/utils/include/mediautils/ServiceSingleton.h
+index 6996a03..fcc410e 100644
+--- a/media/utils/include/mediautils/ServiceSingleton.h
++++ b/media/utils/include/mediautils/ServiceSingleton.h
+@@ -200,7 +200,9 @@ public:
+                 if (!mServiceNotificationHandle) {
+                     auto service_new = checkServicePassThrough<Service>(
+                             traits->getServiceName());
+-                    if (service_new) {
++                    // A dead binder does not accept a death notification anymore,
++                    // so caching it would keep it forever.
++                    if (service_new && isServiceAlive(service_new)) {
+                         mState = State::kValid;
+                         service = std::move(service_new);
+                         // service is a reference, so we copy to service_fixed as
+@@ -353,6 +355,11 @@ private:
+         const auto traits = getTraits_l<Service>();
+         mServiceNotificationHandle = requestServiceNotification<Service>(
+                 [traits, this](const InterfaceType<Service>& service) {
++                    if (service && !isServiceAlive(service)) {
++                        ALOGW("%s: ignoring dead service %p, waiting for the new one",
++                                __func__, service.get());
++                        return;
++                    }
+                     audio_utils::unique_lock ul(mMutex);
+                     auto originalService = std::get<BaseInterfaceType<Service>>(mService);
+                     // we suppress equivalent services from being set
